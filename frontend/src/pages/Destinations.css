@@ -1,0 +1,40 @@
+
+.destinations-page {
+  background-color: #f8f9f5;
+  min-height: 80vh;
+}
+
+.destinations-heading h1 {
+  color: #123c2b;
+  font-size: 2.8rem;
+}
+
+.destination-label {
+  color: #c49a35;
+  font-weight: 700;
+  letter-spacing: 4px;
+  font-size: 14px;
+}
+
+.gold-divider {
+  width: 80px;
+  height: 4px;
+  background-color: #d4a72c;
+  border-radius: 5px;
+  margin-top: 15px;
+}
+
+.destinations-heading p {
+  max-width: 650px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.8;
+}
+
+.destination-count {
+  color: #123c2b;
+}
+
+.destination-count span {
+  color: #c49a35;
+}

@@ -1,7 +1,13 @@
+
 from django.urls import path
 from rest_framework.routers import DefaultRouter
-from rest_framework.authtoken.views import obtain_auth_token
-from .views import UserProfileViewSet, UserRegistrationView
+
+from .views import (
+    UserProfileViewSet,
+    UserRegistrationView,
+    UserLoginView
+)
+
 router = DefaultRouter()
 
 router.register(
@@ -11,7 +17,7 @@ router.register(
 )
 
 urlpatterns = [
-    path('login/', obtain_auth_token, name='api_login'),
+    path('login/', UserLoginView.as_view(), name='api_login'),
     path('register/', UserRegistrationView.as_view(), name='api_register'),
 ]
 

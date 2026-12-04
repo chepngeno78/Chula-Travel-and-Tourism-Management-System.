@@ -2,15 +2,72 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
 from django.db import transaction
+
 from .models import UserProfile
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
 
+    username = serializers.CharField(
+        source='user.username',
+        read_only=True
+    )
+
+    first_name = serializers.CharField(
+        source='user.first_name',
+        required=False,
+        allow_blank=True
+    )
+
+    last_name = serializers.CharField(
+        source='user.last_name',
+        required=False,
+        allow_blank=True
+    )
+
+    email = serializers.EmailField(
+        source='user.email',
+        required=False
+    )
+
     class Meta:
         model = UserProfile
-        fields = '__all__'
-        read_only_fields = ['user']
+        fields = [
+            'id',
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'phone',
+            'address',
+            'profile_image'
+        ]
+        read_only_fields = ['id', 'username']
+
+    def validate_email(self, value):
+        user = self.instance.user
+
+        if User.objects.filter(
+            email__iexact=value
+        ).exclude(id=user.id).exists():
+            raise serializers.ValidationError(
+                'This email address is already in use.'
+            )
+
+        return value
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+
+        user_data = validated_data.pop('user', {})
+
+        for field, value in user_data.items():
+            setattr(instance.user, field, value)
+
+        if user_data:
+            instance.user.save()
+
+        return super().update(instance, validated_data)
 
 
 class UserRegistrationSerializer(serializers.Serializer):

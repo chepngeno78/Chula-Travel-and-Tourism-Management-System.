@@ -182,3 +182,106 @@
     border-right-color: var(--border);
   }
 }
+
+footer {
+  background-color: #123c2b;
+}
+
+footer a {
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+footer a:hover {
+  color: #d4a72c !important;
+}
+
+footer .form-control {
+  border-radius: 6px;
+  padding: 12px;
+}
+
+footer .btn-warning {
+  background-color: #d4a72c;
+  border-color: #d4a72c;
+  color: #123c2b;
+  font-weight: 600;
+}
+
+footer .btn-warning:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
+
+/* CONTACT PAGE */
+.contact-page {
+  background-color: #f8f9f5;
+  min-height: 80vh;
+}
+
+.contact-page h1 {
+  color: #123c2b;
+}
+
+.contact-info {
+  background-color: #123c2b;
+  color: white;
+  border-radius: 10px;
+}
+
+.contact-info p {
+  line-height: 1.8;
+}
+
+.contact-page .card {
+  border-radius: 10px;
+}
+
+.contact-page .form-control {
+  padding: 12px;
+}
+
+.contact-page .btn-success {
+  background-color: #123c2b;
+  border-color: #123c2b;
+}
+
+.contact-page .btn-success:hover {
+  background-color: #d4a72c;
+  border-color: #d4a72c;
+  color: #123c2b;
+}
+
+/* CHULA SAFARIS FOOTER */
+.safari-footer {
+  display: block;
+  width: 100%;
+  background-color: #123c2b;
+  color: #ffffff;
+  padding: 20px 0;
+  position: relative;
+  z-index: 10;
+  clear: both;
+}
+
+.safari-footer p {
+  color: #ffffff;
+  margin-bottom: 0;
+}
+.contact-info {
+  background-color: #123c2b !important;
+  color: #ffffff !important;
+  border-radius: 10px;
+}
+
+.contact-info p {
+  color: #ffffff !important;
+  display: block;
+  visibility: visible;
+}
+
+.contact-info a {
+  color: #ffffff !important;
+  visibility: visible;
+  opacity: 1;
+}

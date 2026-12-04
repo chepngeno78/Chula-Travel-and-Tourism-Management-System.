@@ -10,7 +10,17 @@ class BookingSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    username = serializers.CharField(
+        source='user.username',
+        read_only=True
+    )
+
     class Meta:
         model = Booking
         fields = '__all__'
-        read_only_fields = ['user', 'status', 'created_at']
+        read_only_fields = [
+            'user',
+            'status',
+            'created_at',
+            'username'
+        ]

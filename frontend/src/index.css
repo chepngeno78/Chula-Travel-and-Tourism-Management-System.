@@ -11,19 +11,77 @@ body {
 }
 
 .hero-section {
-  min-height: 500px;
+  min-height: 600px;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 80px 20px;
 
   background:
-    linear-gradient(rgba(0, 0, 0, 0.55),
-    rgba(0, 0, 0, 0.55)),
-    url('https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1600');
+    linear-gradient(rgba(0, 0, 0, 0.42),
+    rgba(0, 0, 0, 0.48)),
+    url('/hero-safari.png');
 
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
 }
+.hero-section .btn-warning {
+  background-color: #ffc107;
+  color: #173d2b;
+  border: none;
+  border-radius: 30px;
+  padding: 14px 32px;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.hero-section .btn-warning:hover {
+  background-color: #ffffff;
+  color: #198754;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.hero-section h1 {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-shadow: 2px 3px 8px rgba(0, 0, 0, 0.7);
+  animation: fadeInDown 1.2s ease;
+}
+
+.hero-section p {
+  font-size: 1.3rem;
+  max-width: 750px;
+  margin-left: auto;
+  margin-right: auto;
+  text-shadow: 1px 2px 6px rgba(0, 0, 0, 0.8);
+  animation: fadeInUp 1.4s ease;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 
 .destination-image {
   height: 230px;
@@ -45,4 +103,84 @@ body {
 
 footer {
   margin-top: 30px;
+}
+
+@media (max-width: 576px) {
+  .hero-section {
+    min-height: 480px;
+    padding: 50px 15px;
+    background-position: center;
+  }
+
+  .hero-section h1 {
+    font-size: 2.3rem;
+  }
+
+  .hero-section p {
+    font-size: 1rem;
+  }
+
+  .hero-section .btn-warning {
+    padding: 12px 24px;
+    font-size: 1rem;
+  }
+}
+
+/* CHULA SAFARIS NAVBAR */
+
+.safari-navbar {
+  background: #123d2b;
+  padding: 15px 0;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+}
+
+.safari-navbar .navbar-brand {
+  font-size: 1.45rem;
+  letter-spacing: 1.5px;
+  color: #ffffff;
+}
+
+.safari-navbar .navbar-brand span {
+  color: #ffc107;
+}
+
+.safari-navbar .nav-link {
+  color: #ffffff;
+  font-weight: 500;
+  margin: 0 10px;
+  transition: color 0.3s ease;
+}
+
+.safari-navbar .nav-link:hover {
+  color: #ffc107;
+}
+
+.login-btn {
+  background: #ffc107;
+  color: #173d2b;
+  font-weight: bold;
+  border-radius: 25px;
+  padding: 9px 24px;
+  transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+  background: #ffffff;
+  color: #198754;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 991px) {
+  .safari-navbar .navbar-nav {
+    align-items: flex-start !important;
+    padding-top: 15px;
+  }
+
+  .safari-navbar .nav-link {
+    margin: 5px 0;
+  }
+
+  .login-btn {
+    margin-top: 10px;
+  }
 }

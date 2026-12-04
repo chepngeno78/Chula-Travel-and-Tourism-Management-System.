@@ -26,6 +26,9 @@ urlpatterns = [
     path('api/', include('destinations.urls')),
     path('api/', include('users.urls')),
     path('api/', include('bookings.urls')),
+    path('api/', include('contact.urls')),
+    path('api/', include('payments.urls')),
+
 ]
 
 if settings.DEBUG:

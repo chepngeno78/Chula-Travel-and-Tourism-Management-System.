@@ -1,8 +1,11 @@
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import API from '../services/api';
 
 function Login() {
+    const navigate = useNavigate();
+
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [message, setMessage] = useState('');
@@ -22,12 +25,21 @@ function Login() {
                 password
             });
 
+            // Save authentication token and user information
             localStorage.setItem('token', response.data.token);
+            localStorage.setItem('user', JSON.stringify(response.data));
 
             setMessage('Login successful! Welcome back.');
 
             setUsername('');
             setPassword('');
+
+            // Redirect according to user role
+            if (response.data.is_staff || response.data.is_superuser) {
+                navigate('/admin-dashboard');
+            } else {
+                navigate('/dashboard');
+            }
 
         } catch (err) {
             setError(

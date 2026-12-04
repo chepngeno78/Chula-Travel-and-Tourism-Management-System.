@@ -75,9 +75,14 @@ function DestinationDetails() {
             KSh {Number(destination.price).toLocaleString('en-KE')}
           </h4>
 
-          <button className="btn btn-success mt-3">
-            Book This Destination
-          </button>
+          <Link
+    to="/booking"
+    state={{ destination: destination }}
+    className="btn btn-success mt-3"
+>
+    <i className="bi bi-calendar-check me-2"></i>
+    Book This Destination
+</Link>
 
         </div>
       </div>
