@@ -91,7 +91,7 @@ function Contact() {
                                             href="tel:+254747011788"
                                             className="text-white text-decoration-none"
                                         >
-                                            +254 747 011 788
+                                            +254747 011 788
                                         </a>
                                     </div>
                                 </div>

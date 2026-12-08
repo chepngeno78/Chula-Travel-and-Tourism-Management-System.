@@ -1,14 +1,12 @@
 
 from django.contrib import admin
-from .models import Payment
+from .models import MpesaPayment
 
 
-@admin.register(Payment)
-class PaymentAdmin(admin.ModelAdmin):
+@admin.register(MpesaPayment)
+class MpesaPaymentAdmin(admin.ModelAdmin):
 
     list_display = (
-        'id',
-        'booking',
         'phone_number',
         'amount',
         'status',
@@ -21,15 +19,5 @@ class PaymentAdmin(admin.ModelAdmin):
     search_fields = (
         'phone_number',
         'mpesa_receipt_number',
-        'booking__user__username',
-    )
-
-    readonly_fields = (
-        'merchant_request_id',
         'checkout_request_id',
-        'mpesa_receipt_number',
-        'result_code',
-        'result_description',
-        'created_at',
-        'updated_at',
     )
