@@ -7,7 +7,6 @@ function Booking() {
     const location = useLocation();
     const navigate = useNavigate();
 
-    // Get destination selected from DestinationDetails page
     const selectedDestination = location.state?.destination;
 
     const [destinations, setDestinations] = useState([]);
@@ -25,7 +24,12 @@ function Booking() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
-    // Fetch destinations from Django
+    // Store the booking ID after successful booking creation.
+    const [bookingId, setBookingId] = useState(null);
+
+    const [paymentRequested, setPaymentRequested] = useState(false);
+
+    // Fetch destinations.
     useEffect(() => {
         const fetchDestinations = async () => {
             try {
@@ -40,7 +44,6 @@ function Booking() {
                 if (data.length === 0) {
                     setError('No destinations found.');
                 }
-
             } catch (err) {
                 console.error('Destination fetching error:', err);
                 setError('Unable to load destinations.');
@@ -50,7 +53,7 @@ function Booking() {
         fetchDestinations();
     }, []);
 
-    // Update selected destination
+    // Update selected destination.
     useEffect(() => {
         if (selectedDestination?.id) {
             setFormData((previous) => ({
@@ -67,7 +70,6 @@ function Booking() {
         });
     };
 
-    // Cancel booking and return to previous destination
     const handleCancel = () => {
         if (selectedDestination?.id) {
             navigate(`/destinations/${selectedDestination.id}`);
@@ -76,13 +78,12 @@ function Booking() {
         }
     };
 
-    // Find selected destination details
     const currentDestination = destinations.find(
         (destination) =>
             String(destination.id) === String(formData.destination)
     );
 
-    // Submit booking to Django
+    // Create booking and initiate M-Pesa payment.
     const handleBooking = async (e) => {
         e.preventDefault();
 
@@ -91,29 +92,56 @@ function Booking() {
         setLoading(true);
 
         try {
-            await API.post('bookings/', {
-                ...formData,
-                number_of_people: Number(formData.number_of_people)
-            });
+            let currentBookingId = bookingId;
 
-            setMessage('Your booking was submitted successfully!');
+            // Create the booking only once.
+            if (!currentBookingId) {
+                const bookingResponse = await API.post('bookings/', {
+                    ...formData,
+                    number_of_people: Number(formData.number_of_people)
+                });
 
-            setFormData({
-                destination: '',
-                travel_date: '',
-                number_of_people: 1,
-                contact_phone: ''
-            });
+                currentBookingId = bookingResponse.data.id;
+
+                if (!currentBookingId) {
+                    throw new Error(
+                        'Booking was created, but no booking ID was returned.'
+                    );
+                }
+
+                setBookingId(currentBookingId);
+            }
+
+            // Initiate M-Pesa STK Push.
+            const paymentResponse = await API.post(
+                'payments/stk-push/',
+                {
+                    booking_id: currentBookingId,
+                    phone_number: formData.contact_phone
+                }
+            );
+
+            setPaymentRequested(true);
+
+            setMessage(
+                paymentResponse.data.message ||
+                'M-Pesa prompt sent. Check your phone and enter your PIN.'
+            );
 
         } catch (err) {
-            console.error('Booking error:', err.response?.data || err);
+            console.error(
+                'Booking or payment error:',
+                err.response?.data || err
+            );
 
-            const errors = err.response?.data;
+            const responseError = err.response?.data;
 
             setError(
-                errors
-                    ? Object.values(errors).flat().join(' ')
-                    : 'Booking failed. Please try again.'
+                responseError?.error ||
+                (responseError
+                    ? Object.values(responseError).flat().join(' ')
+                    : err.message) ||
+                'Unable to complete the request. Please try again.'
             );
         } finally {
             setLoading(false);
@@ -144,6 +172,12 @@ function Booking() {
                             </div>
                         )}
 
+                        {bookingId && (
+                            <div className="alert alert-info">
+                                Booking reference: #{bookingId}
+                            </div>
+                        )}
+
                         <form onSubmit={handleBooking}>
 
                             {/* Destination */}
@@ -158,6 +192,7 @@ function Booking() {
                                     value={formData.destination}
                                     onChange={handleChange}
                                     required
+                                    disabled={!!bookingId}
                                 >
                                     <option value="">
                                         Choose a destination
@@ -174,7 +209,7 @@ function Booking() {
                                 </select>
                             </div>
 
-                            {/* Selected Destination Price */}
+                            {/* Destination Price */}
                             {currentDestination && (
                                 <div className="alert alert-success">
                                     <h6 className="fw-bold mb-1">
@@ -184,7 +219,9 @@ function Booking() {
 
                                     <p className="mb-0">
                                         Price: KSh{' '}
-                                        {Number(currentDestination.price).toLocaleString('en-KE')}
+                                        {Number(
+                                            currentDestination.price
+                                        ).toLocaleString('en-KE')}
                                     </p>
                                 </div>
                             )}
@@ -203,6 +240,7 @@ function Booking() {
                                     value={formData.travel_date}
                                     onChange={handleChange}
                                     required
+                                    disabled={!!bookingId}
                                 />
                             </div>
 
@@ -220,37 +258,51 @@ function Booking() {
                                     value={formData.number_of_people}
                                     onChange={handleChange}
                                     required
+                                    disabled={!!bookingId}
                                 />
                             </div>
 
-                            {/* Contact Phone */}
+                            {/* M-Pesa Phone Number */}
                             <div className="mb-4">
                                 <label className="form-label fw-bold">
-                                    Contact Phone
+                                    M-Pesa Phone Number
                                 </label>
 
                                 <input
                                     type="tel"
                                     name="contact_phone"
                                     className="form-control"
-                                    placeholder="Enter your phone number"
+                                    placeholder="e.g. 0712345678"
                                     value={formData.contact_phone}
                                     onChange={handleChange}
                                     required
+                                    disabled={!!bookingId}
                                 />
+
+                                <small className="text-muted">
+                                    Enter the phone number registered
+                                    with M-Pesa.
+                                </small>
                             </div>
 
-                            {/* Submit and Cancel Buttons */}
+                            {/* Buttons */}
                             <div className="d-flex gap-3">
 
-                                <button
-                                    type="submit"
-                                    className="btn btn-success flex-grow-1"
-                                    disabled={loading || destinations.length === 0}
-                                >
-                                    <i className="bi bi-check-circle me-2"></i>
-                                    {loading ? 'Submitting...' : 'Submit Booking'}
-                                </button>
+                                {!paymentRequested && (
+                                    <button
+                                        type="submit"
+                                        className="btn btn-success flex-grow-1"
+                                        disabled={loading || destinations.length === 0}
+                                    >
+                                        <i className="bi bi-phone me-2"></i>
+
+                                        {loading
+                                            ? 'Please wait...'
+                                            : bookingId
+                                                ? 'Retry M-Pesa Payment'
+                                                : 'Book and Pay with M-Pesa'}
+                                    </button>
+                                )}
 
                                 <button
                                     type="button"
@@ -258,13 +310,28 @@ function Booking() {
                                     onClick={handleCancel}
                                     disabled={loading}
                                 >
-                                    <i className="bi bi-x-circle me-2"></i>
                                     Cancel
                                 </button>
 
                             </div>
 
                         </form>
+
+                        {paymentRequested && (
+                            <div className="text-center mt-4">
+                                <i className="bi bi-phone text-success fs-1"></i>
+
+                                <p className="fw-bold mt-2">
+                                    Check your phone for the M-Pesa prompt.
+                                </p>
+
+                                <p className="text-muted">
+                                    Enter your M-Pesa PIN to complete payment.
+                                    Your booking will be confirmed after
+                                    Safaricom sends a successful callback.
+                                </p>
+                            </div>
+                        )}
 
                     </div>
                 </div>

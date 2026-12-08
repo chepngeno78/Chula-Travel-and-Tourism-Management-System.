@@ -1,9 +1,14 @@
 
-import { Link } from 'react-router-dom';
+function DestinationCard({
+  id,
+  image,
+  name,
+  location,
+  description,
+  price,
+  onBook
+}) {
 
-function DestinationCard({ id, image, name, location, description, price }) {
-
-  // Destination-specific default images
   const destinationImages = {
     "maasai mara":
       "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=900",
@@ -21,13 +26,23 @@ function DestinationCard({ id, image, name, location, description, price }) {
       "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900"
   };
 
-  // Use Django image first, otherwise use destination-specific image
   const displayImage = image
     ? image.startsWith("http")
       ? image
       : `http://127.0.0.1:8000${image}`
     : destinationImages[name?.toLowerCase()] ||
       "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=900";
+
+  const handleBook = () => {
+    if (onBook) {
+      onBook({
+        id,
+        name,
+        location,
+        price
+      });
+    }
+  };
 
   return (
     <div className="col-md-6 col-lg-4">
@@ -59,19 +74,21 @@ function DestinationCard({ id, image, name, location, description, price }) {
           <div className="mt-auto">
 
             <div className="destination-price mb-3">
-              <small>Starting from</small>
+              {/* <small>Starting from</small> */}
+
               <h5 className="fw-bold mb-0">
                 KSh {Number(price || 0).toLocaleString("en-KE")}
               </h5>
             </div>
 
-            <Link
-              to={`/destinations/${id}`}
-              className="btn destination-btn w-100"
+            <button
+              type="button"
+              className="btn btn-success w-100"
+              onClick={handleBook}
             >
-              Explore More
-              <i className="bi bi-arrow-right ms-2"></i>
-            </Link>
+              <i className="bi bi-calendar-check me-2"></i>
+              Book Now
+            </button>
 
           </div>
 
